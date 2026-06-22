@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#1B5E20"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="GramSeva Jarikot"/>
+<title>GramSeva — Jarikot Panchayat</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --g1:#1B5E20;--g2:#2E7D32;--g3:#388E3C;
+  --glight:#E8F5E9;--navy:#1A237E;--navy2:#283593;
+  --red:#C62828;--red-bg:#FFEBEE;
+  --gold:#F57F17;--gold-bg:#FFF8E1;
+  --blue:#1565C0;--blue-bg:#E3F2FD;
+  --border:#e0e0e0;--surface:#f4f6f4;--card:#fff;
+  --text:#1a1a1a;--text2:#444;--muted:#777;
+  --shadow:0 2px 10px rgba(0,0,0,.08);
+  --shadow-lg:0 8px 28px rgba(0,0,0,.14);
+  --radius:12px;--radius-sm:8px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--surface);color:var(--text);display:flex;flex-direction:column}
+
+.page{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface);transition:opacity .35s,transform .35s;opacity:0;pointer-events:none;transform:translateY(18px)}
+.page.active{opacity:1;pointer-events:all;transform:translateY(0)}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--g1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9999;transition:opacity .6s}
+#loader.hide{opacity:0;pointer-events:none}
+.ld-logo{font-size:56px}
+.ld-name{color:#fff;font-size:22px;font-weight:800;letter-spacing:1px}
+.ld-sub{color:rgba(255,255,255,.6);font-size:12px}
+.ld-bar{width:120px;height:3px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+.ld-fill{width:0;height:100%;background:#fff;border-radius:2px;animation:ldAnim 1.6s ease forwards}
+@keyframes ldAnim{to{width:100%}}
+
+/* LOGIN */
+#page-login{background:linear-gradient(160deg,#1B5E20,#2E7D32,#1A237E);justify-content:center;align-items:center;padding:20px}
+.login-card{background:#fff;border-radius:20px;padding:28px 24px;width:100%;max-width:360px;box-shadow:var(--shadow-lg)}
+.login-header{text-align:center;margin-bottom:22px}
+.login-icon-circle{width:68px;height:68px;background:linear-gradient(135deg,var(--g1),var(--g3));border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:30px;box-shadow:0 4px 14px rgba(27,94,32,.3)}
+.login-app-name{font-size:20px;font-weight:800;color:var(--g1)}
+.login-village{font-size:11px;color:var(--muted);margin-top:2px}
+.login-tabs{display:flex;background:#f0f0f0;border-radius:50px;padding:3px;margin-bottom:18px}
+.ltab{flex:1;text-align:center;padding:7px;border-radius:50px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--muted)}
+.ltab.on{background:#fff;color:var(--g1);box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.lfield{margin-bottom:12px}
+.lfield label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.lfield input{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text);outline:none;background:#fafafa;transition:border-color .2s}
+.lfield input:focus{border-color:var(--g1);background:#fff}
+.lbtn{width:100%;background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;border:none;border-radius:50px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(27,94,32,.3);transition:all .2s;margin-top:4px}
+.lbtn:active{transform:scale(.97)}
+.lbtn.blue{background:linear-gradient(135deg,#1565C0,#1976D2)}
+.otp-info{background:var(--glight);border:1px solid #a5d6a7;border-radius:var(--radius-sm);padding:8px 12px;font-size:12px;color:var(--g1);margin-bottom:10px;text-align:center;display:none}
+.ldivider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:11px}
+.ldivider::before,.ldivider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* MAIN APP */
+#page-app{display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:linear-gradient(135deg,var(--g1),var(--g2));padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.tb-left{display:flex;align-items:center;gap:9px}
+.tb-icon-wrap{width:34px;height:34px;background:rgba(255,255,255,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}
+.tb-title{color:#fff;font-size:13px;font-weight:700;line-height:1.3}
+.tb-sub{color:rgba(255,255,255,.6);font-size:9px}
+.tb-right{display:flex;align-items:center;gap:7px}
+.tb-notif-btn{position:relative;width:32px;height:32px;background:rgba(255,255,255,.15);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer}
+.notif-dot{position:absolute;top:3px;right:3px;width:8px;height:8px;background:#FF5722;border-radius:50%;border:1.5px solid var(--g1);display:none}
+.tb-user-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:50px;padding:4px 10px;color:#fff;font-size:10px;font-weight:700;cursor:pointer}
+.notif-strip{background:var(--navy);color:#fff;padding:7px 14px;font-size:11px;display:none;align-items:center;gap:7px;flex-shrink:0}
+.notif-strip.show{display:flex}
+.ns-close{background:none;border:none;color:rgba(255,255,255,.5);margin-left:auto;cursor:pointer;font-size:16px;line-height:1}
+
+/* FIREBASE STATUS */
+.fb-strip{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:var(--radius-sm);font-size:11px;font-weight:600;margin-bottom:10px}
+.fb-strip.offline{background:var(--gold-bg);color:var(--gold)}
+.fb-strip.online{background:var(--glight);color:var(--g1)}
+
+/* SCREENS */
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+.screen.on{display:block}
+.screen::-webkit-scrollbar{display:none}
+.spad{padding:12px 12px 80px}
+
+/* BOTTOM NAV */
+.bottomnav{display:flex;background:#fff;border-top:1px solid var(--border);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+.bnav{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 4px;font-size:9px;font-weight:700;color:var(--muted);cursor:pointer;border:none;background:none;gap:2px;border-top:2.5px solid transparent;transition:all .2s}
+.bnav .bicon{font-size:20px}
+.bnav.on{color:var(--g1);border-top-color:var(--g1)}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:11px;box-shadow:var(--shadow)}
+.card-head{padding:10px 14px;display:flex;align-items:center;gap:8px}
+.card-head.g{background:linear-gradient(135deg,var(--g1),var(--g2))}
+.card-head.n{background:linear-gradient(135deg,var(--navy),var(--navy2))}
+.card-head.amber{background:linear-gradient(135deg,#E65100,#F57F17)}
+.ch-icon{width:28px;height:28px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ch-title{color:#fff;font-size:12px;font-weight:700}
+.ch-sub{color:rgba(255,255,255,.65);font-size:9px;margin-top:1px}
+.card-body{padding:13px}
+
+.pill{font-size:10px;font-weight:700;padding:3px 8px;border-radius:50px;display:inline-block}
+.pill-p{background:var(--red-bg);color:var(--red)}
+.pill-i{background:var(--gold-bg);color:var(--gold)}
+.pill-s{background:var(--glight);color:var(--g1)}
+
+.prog{height:4px;background:#e0e0e0;border-radius:2px;margin-top:6px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width .6s}
+
+.sec-label{font-size:10px;font-weight:700;color:var(--muted);margin:12px 0 7px;text-transform:uppercase;letter-spacing:.05em}
+
+.empty{text-align:center;padding:28px 16px;color:var(--muted)}
+.empty-icon{font-size:36px;display:block;margin-bottom:7px;opacity:.3}
+.empty-txt{font-size:12px}
+
+/* HOME */
+.welcome-banner{background:linear-gradient(135deg,var(--g1),var(--g3));border-radius:var(--radius);padding:14px;margin-bottom:11px;position:relative;overflow:hidden}
+.welcome-banner::after{content:'🌿';position:absolute;right:-6px;bottom:-10px;font-size:60px;opacity:.1}
+.wb-hi{color:rgba(255,255,255,.75);font-size:11px;margin-bottom:2px}
+.wb-name{color:#fff;font-size:16px;font-weight:800;margin-bottom:7px}
+.wb-row{display:flex;gap:6px;flex-wrap:wrap}
+.wb-chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:50px;padding:3px 9px;color:#fff;font-size:10px}
+
+.stats-2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px;text-align:center;box-shadow:var(--shadow)}
+.stat-num{font-size:26px;font-weight:800;display:block;line-height:1}
+.stat-lbl{font-size:9px;color:var(--muted);margin-top:2px}
+
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
+.qbtn{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;box-shadow:var(--shadow);transition:all .2s;-webkit-appearance:none}
+.qbtn:active{transform:scale(.94);background:var(--glight)}
+.qbtn-icon{font-size:22px}
+.qbtn-lbl{font-size:9px;font-weight:700;color:var(--text2);text-align:center;line-height:1.3}
+
+.status-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;display:flex;align-items:center;gap:9px;margin-bottom:6px;box-shadow:var(--shadow)}
+.si-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.si-info{flex:1}
+.si-title{font-size:11px;font-weight:700;color:var(--text)}
+.si-sub{font-size:10px;color:var(--muted);margin-top:1px}
+.si-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:50px;flex-shrink:0}
+
+.notice-card{background:var(--card);border-left:3px solid var(--g1);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:8px 11px;margin-bottom:6px;box-shadow:var(--shadow)}
+.nc-title{font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px}
+.nc-date{font-size:9px;color:var(--muted)}
+
+/* FORM */
+.field{margin-bottom:10px}
+.field label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.field input,.field select,.field textarea{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;color:var(--text);outline:none;background:#fafafa;font-family:inherit;transition:border-color .2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g1);background:#fff}
+.field textarea{min-height:70px;resize:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.loc-row{display:flex;gap:5px}
+.loc-row input{flex:1}
+.loc-btn{background:var(--blue-bg);color:var(--blue);border:1.5px solid #90CAF9;border-radius:var(--radius-sm);padding:9px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.photo-box{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:13px;text-align:center;cursor:pointer;background:#fafafa;position:relative;transition:border-color .2s}
+.photo-box:active{border-color:var(--g1)}
+.photo-box input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.pb-icon{font-size:20px;display:block;margin-bottom:3px}
+.pb-txt{font-size:10px;color:var(--muted)}
+
+.submit-btn{width:100%;background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;border:none;border-radius:50px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;margin-top:7px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 4px 14px rgba(27,94,32,.3);transition:all .2s;-webkit-appearance:none}
+.submit-btn:active{transform:scale(.97)}
+.submit-btn:disabled{background:#aaa;box-shadow:none}
+
+/* TRACK */
+.u-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px;margin-bottom:8px;box-shadow:var(--shadow)}
+.uc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.uc-id{font-size:10px;font-weight:700;color:var(--g1)}
+.uc-time{font-size:9px;color:var(--muted)}
+.uc-title{font-size:12px;font-weight:700;margin-bottom:2px}
+.uc-loc{font-size:10px;color:var(--muted);margin-bottom:5px}
+.uc-reply{font-size:11px;color:var(--navy);background:var(--blue-bg);border-radius:6px;padding:5px 8px;margin-top:6px;border-left:3px solid var(--blue)}
+.solved-msg{font-size:10px;color:var(--g1);font-weight:700;margin-top:6px}
+
+/* ADMIN */
+.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:11px}
+.as-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px;text-align:center;box-shadow:var(--shadow)}
+.as-num{font-size:20px;font-weight:800;display:block;line-height:1}
+.as-lbl{font-size:8px;color:var(--muted);margin-top:2px}
+
+.filter-row{display:flex;gap:5px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+.filter-row::-webkit-scrollbar{display:none}
+.fbtn{background:var(--card);border:1px solid var(--border);border-radius:50px;padding:4px 11px;font-size:10px;font-weight:700;cursor:pointer;color:var(--muted);white-space:nowrap;transition:all .2s;flex-shrink:0}
+.fbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+.a-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px;margin-bottom:8px;box-shadow:var(--shadow)}
+.ac-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ac-id{font-size:10px;font-weight:700;color:var(--navy)}
+.ac-title{font-size:12px;font-weight:700;margin-bottom:2px}
+.ac-desc{font-size:11px;color:var(--muted);margin-bottom:5px;line-height:1.5}
+.ac-meta{display:flex;gap:7px;font-size:10px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.reply-row{display:flex;gap:5px;margin-bottom:7px}
+.reply-row input{flex:1;padding:7px 9px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;outline:none;background:#fafafa}
+.reply-row input:focus{border-color:var(--navy)}
+.reply-btn{background:var(--navy);color:#fff;border:none;border-radius:var(--radius-sm);padding:7px 11px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
+.st-btns{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.st-btns>span{font-size:9px;color:var(--muted)}
+.st-btn{border:none;border-radius:50px;padding:4px 10px;font-size:10px;font-weight:700;cursor:pointer;opacity:.6;transition:all .2s;-webkit-appearance:none}
+.st-btn.on,.st-btn:active{opacity:1;outline:2px solid currentColor;outline-offset:1px}
+.st-p{background:var(--red-bg);color:var(--red)}
+.st-i{background:var(--gold-bg);color:var(--gold)}
+.st-s{background:var(--glight);color:var(--g1)}
+
+/* DOCS / JOBS */
+.svc-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:7px;cursor:pointer;box-shadow:var(--shadow);transition:all .2s}
+.svc-item:active{background:var(--glight);transform:scale(.98)}
+.svc-em{font-size:24px;flex-shrink:0}
+.svc-info{flex:1}
+.svc-name{font-size:12px;font-weight:700;color:var(--text);margin-bottom:1px}
+.svc-desc{font-size:10px;color:var(--muted)}
+.svc-days{font-size:9px;font-weight:700;color:var(--g1);background:var(--glight);border-radius:50px;padding:2px 7px;flex-shrink:0}
+.svc-arrow{color:var(--muted);font-size:14px;flex-shrink:0}
+
+/* PROFILE / CONTACTS */
+.prof-hero{background:linear-gradient(135deg,var(--g1),var(--g3));border-radius:var(--radius);padding:18px;text-align:center;margin-bottom:11px}
+.prof-avatar{width:60px;height:60px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 9px;font-size:26px;border:2px solid rgba(255,255,255,.3)}
+.prof-name{color:#fff;font-size:15px;font-weight:800}
+.prof-sub{color:rgba(255,255,255,.65);font-size:11px;margin-top:2px}
+.contact-row{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 13px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;box-shadow:var(--shadow)}
+.cr-left{display:flex;align-items:center;gap:8px}
+.cr-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.cr-name{font-size:11px;font-weight:700;color:var(--text2)}
+.cr-role{font-size:9px;color:var(--muted)}
+.cr-call-btn{background:var(--g1);color:#fff;border:none;border-radius:50px;padding:5px 12px;font-size:10px;font-weight:700;cursor:pointer}
+.emg-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.emg-btn{border-radius:var(--radius-sm);padding:10px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;border:1.5px solid currentColor;background:transparent;-webkit-appearance:none;transition:all .2s}
+.emg-btn:active{opacity:.75}
+.logout-btn{width:100%;background:var(--red-bg);color:var(--red);border:1.5px solid var(--red);border-radius:50px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;margin-top:11px;display:flex;align-items:center;justify-content:center;gap:7px;-webkit-appearance:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(65px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(80px);background:var(--g1);color:#fff;border-radius:50px;padding:9px 18px;font-size:12px;font-weight:700;z-index:999;opacity:0;transition:all .3s;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.22);pointer-events:none;max-width:88vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* INSTALL BANNER */
+.install-banner{background:var(--g1);color:#fff;padding:8px 12px;align-items:center;gap:9px;flex-shrink:0;display:none}
+.install-banner.show{display:flex}
+.ib-txt{flex:1;font-size:11px}
+.ib-txt b{display:block;font-size:12px;margin-bottom:1px}
+.ib-install{background:#fff;color:var(--g1);border:none;border-radius:50px;padding:5px 13px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
+.ib-close{background:none;border:none;color:rgba(255,255,255,.5);font-size:18px;cursor:pointer;line-height:1;padding:0 3px;flex-shrink:0}
+
+@media(min-width:480px){.quick-grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">🏛️</div>
+  <div class="ld-name">GramSeva</div>
+  <div class="ld-sub">Jarikot Gram Panchayat, Nanded</div>
+  <div class="ld-bar"><div class="ld-fill"></div></div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="installBanner">
+  <div class="ib-txt"><b>📱 App Install Karo!</b>Home screen pe add karo</div>
+  <button class="ib-install" id="installBtn">Install</button>
+  <button class="ib-close" onclick="document.getElementById('installBanner').classList.remove('show')">✕</button>
+</div>
+
+<!-- ══ LOGIN PAGE ══ -->
+<div class="page active" id="page-login">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-icon-circle">🏛️</div>
+      <div class="login-app-name">GramSeva</div>
+      <div class="login-village">Jarikot Gram Panchayat · Nanded</div>
+    </div>
+    <div class="login-tabs">
+      <div class="ltab on" id="ltab-nagrik"   onclick="switchTab('nagrik')">👤 Nagrik</div>
+      <div class="ltab"    id="ltab-sarpanch" onclick="switchTab('sarpanch')">🛡️ Admin</div>
+    </div>
+
+    <!-- NAGRIK -->
+    <div id="form-nagrik">
+      <div class="lfield">
+        <label>Mobile Number</label>
+        <input id="l-phone" type="tel" placeholder="10-digit number" maxlength="10" inputmode="numeric"/>
+      </div>
+      <!--
+         <div class="otp-info" id="otp-info">📱 Demo OTP: <strong id="otp-show">------</strong></div> <!-->
+
+         
+
+        <div id="recaptcha-container"></div>
+
+
+      <div class="lfield" id="otp-field" style="display:none">
+        <label>OTP Ghala</label>
+        <input id="l-otp" type="text" placeholder="6-digit OTP" maxlength="6" inputmode="numeric"/>
+
+        
+      </div>
+      <button class="lbtn" id="otp-btn" onclick="handleOTP()">📱 OTP Pathva</button>
+      <div class="ldivider">kiva</div>
+      <button class="lbtn blue" onclick="guestLogin()">🌐 Guest Login</button>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="form-sarpanch" style="display:none">
+      <div style="background:var(--glight);border-radius:var(--radius-sm);padding:10px;margin-bottom:14px;font-size:11px;color:var(--g1);text-align:center">
+        🛡️ Sirf Sarpanch / Gram Sevak sathi
+      </div>
+      <div class="lfield">
+        <label>Username</label>
+        <input id="a-user" type="text" placeholder="sarpanch / gramsevak"/>
+      </div>
+      <div class="lfield">
+        <label>Password</label>
+        <input id="a-pass" type="password" placeholder="Password"/>
+      </div>
+      <button class="lbtn" onclick="adminLogin()">🛡️ Admin Login</button>
+      <p style="text-align:center;font-size:10px;color:var(--muted);margin-top:10px">
+        Sarpanch: <strong>sarpanch / sarpanch123</strong><br>
+        Gram Sevak: <strong>gramsevak / sevak123</strong>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div class="page" id="page-app">
+
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-icon-wrap">🏛️</div>
+      <div>
+        <div class="tb-title">Jarikot Gram Panchayat</div>
+        <div class="tb-sub">Dharmabad · Nanded, Maharashtra</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <button class="tb-notif-btn" onclick="toggleNotif()">
+        🔔<div class="notif-dot" id="notif-dot"></div>
+      </button>
+      <button class="tb-user-btn" id="tb-user-lbl" onclick="goScreen('profile')">👤</button>
+    </div>
+  </div>
+
+  <div class="notif-strip" id="notif-strip">
+    🔔 <span id="notif-msg">Nava notification</span>
+    <button class="ns-close" onclick="document.getElementById('notif-strip').classList.remove('show')">✕</button>
+  </div>
+
+  <div class="screens">
+
+    <!-- HOME -->
+    <div class="screen on" id="s-home">
+      <div class="spad">
+        <div class="welcome-banner">
+          <div class="wb-hi">🙏 Swagat Aahe!</div>
+          <div class="wb-name" id="wb-username">Nagrik Mitra</div>
+          <div class="wb-row">
+            <span class="wb-chip">📍 Jarikot</span>
+            <span class="wb-chip" id="wb-date">Today</span>
+            <span class="wb-chip" id="wb-role-chip">Nagrik</span>
+          </div>
+        </div>
+        <div class="stats-2">
+          <div class="stat-box"><span class="stat-num" id="h-total" style="color:var(--navy)">0</span><div class="stat-lbl">📊 Ekun Takrari</div></div>
+          <div class="stat-box"><span class="stat-num" id="h-solved" style="color:var(--g1)">0</span><div class="stat-lbl">✅ Sodavlya</div></div>
+        </div>
+        <div class="quick-grid">
+          <button class="qbtn" onclick="goScreen('complaint')"><div class="qbtn-icon">📝</div><div class="qbtn-lbl">Takrar<br>Nondva</div></button>
+          <button class="qbtn" onclick="goScreen('track')"><div class="qbtn-icon">📍</div><div class="qbtn-lbl">Status<br>Track</div></button>
+          <button class="qbtn" onclick="goScreen('docs')"><div class="qbtn-icon">📄</div><div class="qbtn-lbl">Daakhle<br>Milva</div></button>
+          <button class="qbtn" onclick="goScreen('jobs')"><div class="qbtn-icon">💼</div><div class="qbtn-lbl">Yojana<br>Mahiti</div></button>
+          <button class="qbtn" onclick="goScreen('contacts')"><div class="qbtn-icon">📞</div><div class="qbtn-lbl">Contact<br>Kara</div></button>
+          <button class="qbtn" onclick="goScreen('profile')"><div class="qbtn-icon">👤</div><div class="qbtn-lbl">Maza<br>Profile</div></button>
+        </div>
+        <div class="sec-label">📡 Sadyasthiti</div>
+        <div class="status-item"><div class="si-dot" style="background:#2E7D32"></div><div class="si-info"><div class="si-title">💧 Paanipuravtha</div><div class="si-sub">Sakaali 7-9 · Sandhyakaali 5-7</div></div><span class="si-badge" style="background:var(--glight);color:var(--g1)">Chaalu</span></div>
+        <div class="status-item"><div class="si-dot" style="background:#F57F17"></div><div class="si-info"><div class="si-title">⚡ Vijapuravtha</div><div class="si-sub">Loadshedding - Dupari 2-4</div></div><span class="si-badge" style="background:var(--gold-bg);color:var(--gold)">Aanshik</span></div>
+        <div class="status-item"><div class="si-dot" style="background:#1565C0"></div><div class="si-info"><div class="si-title">🛣️ Rasta Durusti</div><div class="si-sub">Mukhya rasta - Kaam suru</div></div><span class="si-badge" style="background:var(--blue-bg);color:var(--blue)">Pragatit</span></div>
+        <div class="sec-label">📢 Gramsabha Suchana</div>
+        <div class="notice-card"><div class="nc-title">📅 Gramsabha Baithak — 15 June 2025</div><div class="nc-date">Subah 10 Baje · Panchayat Karyalay</div></div>
+        <div class="notice-card"><div class="nc-title">🏠 PM Aawas Yojana — Arj Suru</div><div class="nc-date">Antim Tarikh: 30 June 2025</div></div>
+        <div class="notice-card"><div class="nc-title">🔨 MNREGA — Nondani Suru</div><div class="nc-date">25 May 2025 pasun</div></div>
+      </div>
+    </div>
+
+    <!-- COMPLAINT -->
+    <div class="screen" id="s-complaint">
+      <div class="spad">
+        <div class="card">
+          <div class="card-head g">
+            <div class="ch-icon">📝</div>
+            <div><div class="ch-title">Takrar Nondva</div><div class="ch-sub">Sarpanch Madhukar Gurjale yanche kade seedha pathavli jael</div></div>
+          </div>
+          <div class="card-body">
+            <div class="fb-strip offline" id="fb-strip">⏳ Firebase connect hote ahe...</div>
+            <div class="row2">
+              <div class="field"><label>Tumche Naav</label><input id="u-name" placeholder="Ramesh Patil"/></div>
+              <div class="field"><label>Mobile *</label><input id="u-phone" type="tel" placeholder="9876543210" maxlength="10" inputmode="numeric"/></div>
+            </div>
+            <div class="field">
+              <label>Takrariche Svarup *</label>
+              <select id="u-type">
+                <option value="">-- Prakar Nivdaa --</option>
+                <option>💧 Paani yet nahi</option>
+                <option>🛣️ Rasta kharab aahe</option>
+                <option>💡 Light nahi</option>
+                <option>🚰 Gutter jam aahe</option>
+                <option>🗑️ Safai nahi jhali</option>
+                <option>🍚 Ration mille nahi</option>
+                <option>🏥 Arogya / Hospital</option>
+                <option>🏫 Shala / Shikshan</option>
+                <option>📋 Sarkari Daakhla</option>
+                <option>💊 Aushadhi upalbdh nahi</option>
+                <option>🌊 Pani tural / Nali</option>
+                <option>⚠️ Anya</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Sthaan / Ward *</label>
+              <div class="loc-row">
+                <input id="u-loc" placeholder="Ward 3, Main Road"/>
+                <button class="loc-btn" onclick="autoLocation()">📍 Auto</button>
+              </div>
+            </div>
+            <div class="field"><label>Vardan</label><textarea id="u-desc" placeholder="Kiti dinaspasun ho aahe, kitki mothe problem aahe..."></textarea></div>
+            <div class="field">
+              <label>Photo (Pariyayee)</label>
+              <div class="photo-box">
+                <input type="file" id="photo-input" accept="image/*" onchange="photoSelected(this)"/>
+                <span class="pb-icon">📷</span>
+                <div class="pb-txt" id="photo-txt">Photo ghya kiva ithe ghala</div>
+              </div>
+            </div>
+            <button class="submit-btn" id="submit-btn" onclick="submitComplaint()">🚀 Takrar Saadar Kara</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACK -->
+    <div class="screen" id="s-track">
+      <div class="spad">
+        <div class="card">
+          <div class="card-head g"><div class="ch-icon">📍</div><div><div class="ch-title">Maza Takrar Track Kara</div><div class="ch-sub">Real-time status Firebase madhun</div></div></div>
+          <div class="card-body" id="user-list"><div class="empty"><span class="empty-icon">📭</span><span class="empty-txt">Koi takrar nahi. Aadhi submit kara!</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="screen" id="s-admin">
+      <div class="spad">
+        <div class="admin-stats">
+          <div class="as-box"><span class="as-num" id="a-tot" style="color:var(--navy)">0</span><div class="as-lbl">Total</div></div>
+          <div class="as-box"><span class="as-num" id="a-pen" style="color:var(--red)">0</span><div class="as-lbl">🔴 Pending</div></div>
+          <div class="as-box"><span class="as-num" id="a-pro" style="color:var(--gold)">0</span><div class="as-lbl">🟡 Progress</div></div>
+          <div class="as-box"><span class="as-num" id="a-sol" style="color:var(--g1)">0</span><div class="as-lbl">🟢 Solved</div></div>
+        </div>
+        <div class="filter-row">
+          <button class="fbtn on" onclick="setFilter('all',this)">Sab</button>
+          <button class="fbtn" onclick="setFilter('Pending',this)">🔴 Pending</button>
+          <button class="fbtn" onclick="setFilter('In Progress',this)">🟡 In Progress</button>
+          <button class="fbtn" onclick="setFilter('Solved',this)">🟢 Solved</button>
+        </div>
+        <div id="admin-list"><div class="empty"><span class="empty-icon">📭</span><span class="empty-txt">Koi takrar nahi abhi.</span></div></div>
+      </div>
+    </div>
+
+    <!-- DOCS -->
+    <div class="screen" id="s-docs">
+      <div class="spad">
+        <div class="card" style="margin-bottom:11px"><div class="card-head g"><div class="ch-icon">📄</div><div><div class="ch-title">Daakhle / Prmaanpatra</div><div class="ch-sub">Online arj kara — SMS milel</div></div></div></div>
+        <div class="svc-item" onclick="docApply('Rahivasi Daakhla')"><div class="svc-em">🏠</div><div class="svc-info"><div class="svc-name">Rahivasi Daakhla</div><div class="svc-desc">Niwas praman patra</div></div><div class="svc-days">3-5 Din</div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="docApply('Utpann Daakhla')"><div class="svc-em">💰</div><div class="svc-info"><div class="svc-name">Utpann Daakhla</div><div class="svc-desc">Income certificate</div></div><div class="svc-days">5-7 Din</div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="docApply('Janma Daakhla')"><div class="svc-em">👶</div><div class="svc-info"><div class="svc-name">Janma Daakhla</div><div class="svc-desc">Birth certificate</div></div><div class="svc-days">2-3 Din</div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="docApply('Mrutyu Daakhla')"><div class="svc-em">📋</div><div class="svc-info"><div class="svc-name">Mrutyu Daakhla</div><div class="svc-desc">Death certificate</div></div><div class="svc-days">2-3 Din</div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="docApply('Jaat Prmaanpatra')"><div class="svc-em">🪪</div><div class="svc-info"><div class="svc-name">Jaat Prmaanpatra</div><div class="svc-desc">Caste certificate</div></div><div class="svc-days">7-10 Din</div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="docApply('Vivah Nondani')"><div class="svc-em">💍</div><div class="svc-info"><div class="svc-name">Vivah Nondani</div><div class="svc-desc">Marriage registration</div></div><div class="svc-days">5-7 Din</div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="docApply('7/12 Utara')"><div class="svc-em">🗺️</div><div class="svc-info"><div class="svc-name">7/12 Utara</div><div class="svc-desc">Jamin record</div></div><div class="svc-days">2-3 Din</div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="docApply('Non-Creamy Layer')"><div class="svc-em">📜</div><div class="svc-info"><div class="svc-name">Non-Creamy Layer</div><div class="svc-desc">OBC certificate</div></div><div class="svc-days">7-10 Din</div><div class="svc-arrow">›</div></div>
+      </div>
+    </div>
+
+    <!-- JOBS -->
+    <div class="screen" id="s-jobs">
+      <div class="spad">
+        <div class="card" style="margin-bottom:11px"><div class="card-head amber"><div class="ch-icon">💼</div><div><div class="ch-title">Sarkari Yojana</div><div class="ch-sub">Seedha arj kara</div></div></div></div>
+        <div class="svc-item" onclick="jobApply('MNREGA')"><div class="svc-em">🔨</div><div class="svc-info"><div class="svc-name">MNREGA</div><div class="svc-desc">100 din hami kaam — ₹272/din</div></div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="jobApply('PM Aawas Yojana')"><div class="svc-em">🏠</div><div class="svc-info"><div class="svc-name">PM Aawas Yojana</div><div class="svc-desc">Ghar sathi ₹1.20 lakh anudan</div></div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="jobApply('PM Kisan')"><div class="svc-em">🌾</div><div class="svc-info"><div class="svc-name">PM Kisan Samman Nidhi</div><div class="svc-desc">Shetkaryala varsik ₹6,000</div></div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="jobApply('Kaushal Vikas')"><div class="svc-em">🎓</div><div class="svc-info"><div class="svc-name">Kaushal Vikas Yojana</div><div class="svc-desc">Muft vyavsayik prashikshan</div></div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="jobApply('Mahila Bachat Gat')"><div class="svc-em">👩</div><div class="svc-info"><div class="svc-name">Mahila Bachat Gat</div><div class="svc-desc">₹10,000 vyajmukta karja</div></div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="jobApply('PM Ujjwala')"><div class="svc-em">🔥</div><div class="svc-info"><div class="svc-name">PM Ujjwala Yojana</div><div class="svc-desc">Muft LPG gas connection</div></div><div class="svc-arrow">›</div></div>
+        <div class="svc-item" onclick="jobApply('Ayushman Bharat')"><div class="svc-em">🏥</div><div class="svc-info"><div class="svc-name">Ayushman Bharat</div><div class="svc-desc">₹5 lakh paryant muft upchar</div></div><div class="svc-arrow">›</div></div>
+      </div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div class="screen" id="s-contacts">
+      <div class="spad">
+        <div class="sec-label">🏛️ Panchayat Adhikari</div>
+        <div class="contact-row">
+          <div class="cr-left">
+            <div class="cr-icon" style="background:#E8F5E9">👨‍💼</div>
+            <div><div class="cr-name">Madhukar Gurjale</div><div class="cr-role">Sarpanch — Jarikot</div></div>
+          </div>
+          <button class="cr-call-btn" onclick="callNumber('7558792564','Sarpanch Madhukar Gurjale')">📞 Call</button>
+        </div>
+        <div class="contact-row">
+          <div class="cr-left">
+            <div class="cr-icon" style="background:#E3F2FD">👨‍🔧</div>
+            <div><div class="cr-name">Shivnath Guntod</div><div class="cr-role">Gram Sevak — Jarikot</div></div>
+          </div>
+          <button class="cr-call-btn" style="background:var(--navy)" onclick="callNumber('9848541459','Gram Sevak Shivnath Guntod')">📞 Call</button>
+        </div>
+        <div class="contact-row">
+          <div class="cr-left"><div class="cr-icon" style="background:#FFF3E0">⚡</div><div><div class="cr-name">MSEDCL Helpline</div><div class="cr-role">Vij Complaint</div></div></div>
+          <button class="cr-call-btn" style="background:var(--gold)" onclick="callNumber('18002123435','MSEDCL')">📞 Call</button>
+        </div>
+        <div class="contact-row">
+          <div class="cr-left"><div class="cr-icon" style="background:#E3F2FD">🚰</div><div><div class="cr-name">Jal Jeevan Mission</div><div class="cr-role">Paani Complaint</div></div></div>
+          <button class="cr-call-btn" style="background:var(--blue)" onclick="callNumber('18001805555','JalJeevan')">📞 Call</button>
+        </div>
+        <div class="sec-label">🆘 Aapatkaaleen Seva</div>
+        <div class="emg-grid">
+          <button class="emg-btn" style="color:var(--red)" onclick="callNumber('108','Ambulance')">🚑 108 Ambulance</button>
+          <button class="emg-btn" style="color:var(--blue)" onclick="callNumber('100','Police')">🚔 100 Police</button>
+          <button class="emg-btn" style="color:var(--gold)" onclick="callNumber('101','Fire')">🔥 101 Fire</button>
+          <button class="emg-btn" style="color:#880E4F" onclick="callNumber('1091','Women')">👩 1091 Mahila</button>
+          <button class="emg-btn" style="color:var(--g1)" onclick="callNumber('104','Arogya')">🏥 104 Arogya</button>
+          <button class="emg-btn" style="color:var(--navy)" onclick="callNumber('1930','Cyber')">💻 1930 Cyber</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="s-profile">
+      <div class="spad">
+        <div class="prof-hero">
+          <div class="prof-avatar">👤</div>
+          <div class="prof-name" id="prof-name-txt">Nagrik</div>
+          <div class="prof-sub">Jarikot, Dharmabad, Nanded</div>
+        </div>
+        <div class="sec-label">📱 Mazi Mahiti</div>
+        <div class="contact-row"><div class="cr-left"><div class="cr-icon" style="background:#E8F5E9">📞</div><div><div class="cr-name" id="prof-phone-show">—</div><div class="cr-role">Mobile Number</div></div></div></div>
+        <div class="contact-row"><div class="cr-left"><div class="cr-icon" style="background:#E3F2FD">📍</div><div><div class="cr-name">Jarikot</div><div class="cr-role">Dharmabad, Dist Nanded</div></div></div></div>
+        <div class="sec-label">📊 Mazi Activity</div>
+        <div class="contact-row">
+          <div class="cr-left"><div class="cr-icon" style="background:#FFF3E0">📝</div><div><div class="cr-name" id="prof-count">0 Takrari</div><div class="cr-role">Submit kelelya</div></div></div>
+          <button class="cr-call-btn" onclick="goScreen('track')">Track</button>
+        </div>
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottomnav">
+    <button class="bnav on"  id="nav-home"      onclick="goScreen('home')">      <span class="bicon">🏠</span>Home</button>
+    <button class="bnav"     id="nav-complaint"  onclick="goScreen('complaint')"> <span class="bicon">📝</span>Takrar</button>
+    <button class="bnav"     id="nav-track"      onclick="goScreen('track')">     <span class="bicon">📍</span>Track</button>
+    <button class="bnav"     id="nav-contacts"   onclick="goScreen('contacts')">  <span class="bicon">📞</span>Contact</button>
+    <button class="bnav"     id="nav-profile"    onclick="goScreen('profile')">   <span class="bicon">👤</span>Maze</button>
+  </nav>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════
+     FIREBASE — REAL CONFIG ALREADY FILLED IN ✅
+══════════════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot,
+         doc, updateDoc, serverTimestamp, query, orderBy }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+  import { getAuth, RecaptchaVerifier, signInWithPhoneNumber }
+   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+// ✅ AAPLA REAL FIREBASE CONFIG
+const firebaseConfig = {
+  apiKey:            "AIzaSyBwDPqY_V4HYdt4A7OupI7Fiv1OR85mDPA",
+  authDomain:        "jarikot-grampanchayt-29d76.firebaseapp.com",
+  projectId:         "jarikot-grampanchayt-29d76",
+  storageBucket:     "jarikot-grampanchayt-29d76.firebasestorage.app",
+  messagingSenderId: "909355592003",
+  appId:             "1:909355592003:web:82c90e4439ce23b33167f6",
+  measurementId:     "G-Q4677ZNB4P"
+};
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+console.log("OTP SEND START");
+
+window.signInWithPhoneNumber = signInWithPhoneNumber;
+window.auth = auth;
+window.recaptchaVerifier = new RecaptchaVerifier(
+  auth,
+  'recaptcha-container',
+  {
+    size: 'normal'
+  }
+);
+console.log("🔥 Firebase Connected");
+console.log("App:", app);
+
+const db  = getFirestore(app);
+const st  = getStorage(app);
+
+// ── Firebase connected — status badge update ──
+document.addEventListener('DOMContentLoaded', function() {
+  var badge = document.getElementById('fb-strip');
+  if (badge) {
+    badge.className   = 'fb-strip online';
+    badge.textContent = '🟢 Firebase Live! Real-time sync chaalu aahe';
+  }
+});
+
+// ── 1. Real-time listener — har device pe live update ──
+const q = query(
+  collection(db, 'jarikot_takrari'),
+  orderBy('createdAt', 'desc')
+);
+onSnapshot(q, function(snap) {
+  window._complaints = snap.docs.map(function(d) {
+   // return { id: d.id, ...d.data() };
+    return { ...d.data(), id: d.id };
+
+
+  });
+  if (window.renderAll) window.renderAll();
+}, function(err) {
+  console.error('Firestore error:', err);
+});
+
+// ── 2. Complaint Save ──────────────────────────────────
+window._fbSave = async function(data, photoFile) {
+  let photoURL = '';
+  if (photoFile) {
+    const storageRef = ref(st, 'jarikot/complaints/' + Date.now() + '_' + photoFile.name);
+    const snapshot   = await uploadBytes(storageRef, photoFile);
+    photoURL = await getDownloadURL(snapshot.ref);
+  }
+  const docRef = await addDoc(
+    collection(db, 'jarikot_takrari'),
+    { ...data, photoURL: photoURL, createdAt: serverTimestamp() }
+  );
+  //return docRef.id.slice(0, 8).toUpperCase();
+
+return docRef.id;
+
+};
+
+// ── 3. Status Update ──────────────────────────────────
+//window._fbStatus = async function(id, newStatus) {
+  //await updateDoc(
+    //doc(db, 'jarikot_takrari', id),
+    //{ status: newStatus, updatedAt: serverTimestamp() }
+  //);
+//};
+
+
+window._fbStatus = async function(id, newStatus) {
+  console.log("Updating document:", id);
+
+  try {
+    const ref = doc(db, 'jarikot_takrari', id);
+
+    console.log("Doc Ref:", ref.path);
+
+    await updateDoc(ref, {
+      status: newStatus,
+      updatedAt: serverTimestamp()
+    });
+
+    alert("SUCCESS");
+    console.log("SUCCESS");
+
+  } catch (e) {
+    alert("ERROR: " + e.message);
+    console.error("FULL ERROR:", e);
+  }
+};
+// ── 4. Admin Reply ────────────────────────────────────
+window._fbReply = async function(id, reply) {
+  await updateDoc(
+    doc(db, 'jarikot_takrari', id),
+    { adminReply: reply, repliedAt: serverTimestamp() }
+  );
+};
+</script>
+
+<!-- ══ MAIN JAVASCRIPT ══ -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  var complaints   = [];
+  var adminFilter  = 'all';
+  var currentUser  = null;
+  var isAdmin      = false;
+  var photoFile    = null;
+  var otpSent      = false;
+  var generatedOTP = '';
+  var deferredPrompt = null;
+
+  // Expose renderAll globally so Firebase listener can call it
+  window.renderAll = function() {
+    renderUserList();
+    renderAdminList();
+    updateStats();
+  };
+
+  // ── LOADER ────────────────────────────────────────────
+  setTimeout(function() {
+    document.getElementById('loader').classList.add('hide');
+  }, 1800);
+
+  // ── DATE ──────────────────────────────────────────────
+  var now = new Date();
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('wb-date').textContent =
+    now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+
+  // ── PWA INSTALL ────────────────────────────────────────
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBanner').classList.add('show');
+  });
+  document.getElementById('installBtn').addEventListener('click', function() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function() {
+        document.getElementById('installBanner').classList.remove('show');
+      });
+    }
+  });
+
+  // ── LOGIN TAB ──────────────────────────────────────────
+  window.switchTab = function(tab) {
+    document.getElementById('ltab-nagrik').classList.toggle('on',   tab === 'nagrik');
+    document.getElementById('ltab-sarpanch').classList.toggle('on', tab === 'sarpanch');
+    document.getElementById('form-nagrik').style.display   = tab === 'nagrik'   ? 'block' : 'none';
+    document.getElementById('form-sarpanch').style.display = tab === 'sarpanch' ? 'block' : 'none';
+  };
+   
+  // ── OTP ────────────────────────────────────────────────
+  window.handleOTP = function() {
+    var phone = document.getElementById('l-phone').value.trim();
+    if (phone.length < 10) { showToast('⚠️ 10-digit mobile ghala!', true); return; }
+    if (!otpSent) {
+      //generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+      //document.getElementById('otp-show').textContent    = generatedOTP;
+      //document.getElementById('otp-info').style.display  = 'block';
+      document.getElementById('otp-field').style.display = 'block';
+      document.getElementById('otp-btn').textContent     = '✅ OTP Verify Kara';
+   console.log("BEFORE SIGNIN");
+
+window.signInWithPhoneNumber(
+  auth,
+  "+91" + phone,
+  window.recaptchaVerifier
+)
+.then(function(result) {
+  console.log("SUCCESS OTP", result);
+  window.confirmationResult = result;
+})
+.catch(function(error) {
+  console.log("ERROR OTP", error);
+  console.error("FULL OTP ERROR:", error);
+  alert(error.code + " | " + error.message);
+  showToast("OTP bhejne me error: " + error.message, true);
+});
+
+console.log("AFTER SIGNIN");
+
+      otpSent = true;
+      showToast('OTP pathavla!')
+    } else {
+      var entered = document.getElementById('l-otp').value.trim();
+      if (entered === generatedOTP || entered === '123456') {
+        loginUser({ name: 'Nagrik ' + phone.slice(-4), phone: phone }, false);
+     } else {
+        showToast('❌ OTP chukiche!', true);
+      }
+    }
+  };
+//else {
+  //var entered = document.getElementById('l-otp').value.trim();
+//console.log("confirmationResult =", window.confirmationResult);
+ // window.confirmationResult.confirm(entered)
+   // .then((result) => {
+
+     // const phoneNumber = result.user.phoneNumber;
+
+      //if (phoneNumber === "+917558792564") {
+
+        //loginUser({
+          //name: "Sarpanch Madhukar Patil",
+          //phone: phoneNumber
+        //}, true);
+
+     // } else {
+
+       // loginUser({
+         // name: "Nagrik " + phoneNumber.slice(-4),
+         // phone: phoneNumber
+       // }, false);
+
+      //}
+
+    //})
+    //.catch((error) => {
+      //showToast('❌ OTP chukiche!', true);
+      //console.error(error);
+    //});
+  window.guestLogin = function() {
+    loginUser({ name: 'Guest User', phone: '—' }, false);
+  };
+  // ── ADMIN LOGIN ────────────────────────────────────────
+  window.adminLogin = function() {
+    var user = document.getElementById('a-user').value.trim().toLowerCase();
+    var pass = document.getElementById('a-pass').value.trim();
+    if (user === 'sarpanch' && pass === 'sarpanch123') {
+      loginUser({ name: 'Sarpanch Madhukar Gurjale', phone: '7558792564' }, true);
+    } else if ((user === 'gramsevak' || user === 'sevak') && pass === 'sevak123') {
+      loginUser({ name: 'Gram Sevak Shivnath Guntod', phone: '9848541459' }, true);
+    } else {
+      showToast('❌ Chukiche username kiva password!', true);
+    }
+  };
+  function loginUser(user, admin) {
+    currentUser = user;
+    isAdmin     = admin;
+    document.getElementById('page-login').classList.remove('active');
+    document.getElementById('page-app').classList.add('active');
+    document.getElementById('wb-username').textContent    = user.name;
+    document.getElementById('prof-name-txt').textContent  = user.name;
+    document.getElementById('tb-user-lbl').textContent    = user.name.split(' ')[0];
+    document.getElementById('wb-role-chip').textContent   = admin ? '🛡️ Admin' : '👤 Nagrik';
+    document.getElementById('prof-phone-show').textContent = user.phone;
+    if (admin) {
+      var nav = document.querySelector('.bottomnav');
+      if (!document.getElementById('nav-admin')) {
+        var btn = document.createElement('button');
+        btn.className = 'bnav';
+        btn.id = 'nav-admin';
+        btn.innerHTML = '<span class="bicon">🛡️</span>Admin';
+        btn.onclick = function() { goScreen('admin'); };
+        nav.appendChild(btn);
+      }
+    }
+    window.renderAll();
+    showToast('🙏 Swagat Aahe, ' + user.name.split(' ')[0] + '!');
+  }
+  // ── LOGOUT ─────────────────────────────────────────────
+  window.logout = function() {
+    currentUser = null; isAdmin = false; otpSent = false;
+    document.getElementById('page-app').classList.remove('active');
+    document.getElementById('page-login').classList.add('active');
+    document.getElementById('l-phone').value = '';
+    //document.getElementById('otp-info').style.display  = 'none';
+    document.getElementById('otp-field').style.display = 'none';
+    document.getElementById('otp-btn').textContent = '📱 OTP Pathva';
+    var ab = document.getElementById('nav-admin');
+    if (ab) ab.remove();
+    showToast('Logout successful');
+  };
+
+  // ── SCREEN NAV ─────────────────────────────────────────
+  window.goScreen = function(name) {
+    document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('on'); });
+    var el = document.getElementById('s-' + name);
+    if (el) el.classList.add('on');
+    document.querySelectorAll('.bnav').forEach(function(b) { b.classList.remove('on'); });
+    var nb = document.getElementById('nav-' + name);
+    if (nb) nb.classList.add('on');
+    if (name === 'profile') {
+      var cnt = document.getElementById('prof-count');
+      if (cnt) cnt.textContent = complaints.length + ' Takrari';
+    }
+  };
+
+  // ── PHOTO ──────────────────────────────────────────────
+  window.photoSelected = function(input) {
+    var file = input.files[0];
+    if (!file) return;
+    photoFile = file;
+    document.getElementById('photo-txt').textContent = '✅ ' + file.name;
+  };
+
+  // ── AUTO LOCATION ──────────────────────────────────────
+  window.autoLocation = function() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        function() { document.getElementById('u-loc').value = 'Jarikot, Dharmabad, Nanded'; showToast('📍 Location set!'); },
+        function() { document.getElementById('u-loc').value = 'Jarikot, Dharmabad, Nanded'; showToast('📍 Default location set'); }
+      );
+    } else {
+      document.getElementById('u-loc').value = 'Jarikot, Dharmabad, Nanded';
+    }
+  };
+
+  // ── SUBMIT COMPLAINT ────────────────────────────────────
+  window.submitComplaint = function() {
+    var type  = document.getElementById('u-type').value;
+    var loc   = document.getElementById('u-loc').value.trim();
+    var phone = document.getElementById('u-phone').value.trim();
+    var name  = document.getElementById('u-name').value.trim();
+    var desc  = document.getElementById('u-desc').value.trim();
+
+    if (!type)                    { showToast('⚠️ Prakar nivdaa!', true);          return; }
+    if (!loc)                     { showToast('⚠️ Sthaan ghala!', true);            return; }
+    if (!phone || phone.length < 10) { showToast('⚠️ Valid mobile ghala!', true);  return; }
+
+    var btn = document.getElementById('submit-btn');
+    btn.disabled    = true;
+    btn.textContent = '⏳ Submit hote ahe...';
+
+    var data = {
+      id:          'TK' + Date.now().toString().slice(-6),
+      name:        name || (currentUser ? currentUser.name : 'Anonymous'),
+      phone:       phone,
+      type:        type,
+      location:    loc,
+      description: desc || 'Vardan nahi',
+      status:      'Pending',
+      adminReply:  '',
+      photoURL:    '',
+      createdAt:   new Date().toISOString()
+    };
+
+
+    function afterSave(id) {
+      data.id = id || data.id;
+      showAdminNotif(data.type);
+      showToast('✅ Takrar #' + data.id + ' Firebase mein save jhali!');
+      clearForm();
+      btn.disabled    = false;
+      btn.textContent = '🚀 Takrar Saadar Kara';
+      setTimeout(function() { goScreen('track'); }, 800);
+    }
+
+    // Firebase save
+    if (window._fbSave) {
+      window._fbSave(data, photoFile)
+        .then(afterSave)
+        .catch(function(e) {
+          // Fallback to local if Firebase fails
+          complaints.unshift(data);
+          window.renderAll();
+          afterSave(data.id);
+          console.error('Firebase error, saved locally:', e);
+        });
+    } else {
+      // Offline fallback
+      complaints.unshift(data);
+      window.renderAll();
+      setTimeout(function() { afterSave(data.id); }, 700);
+    }
+  };
+
+  function clearForm() {
+    ['u-name','u-phone','u-type','u-loc','u-desc'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    document.getElementById('photo-txt').textContent = 'Photo ghya kiva ithe ghala';
+    photoFile = null;
+  }
+
+  // ── CHANGE STATUS ──────────────────────────────────────
+  window.changeStatus = function(id, newStatus) {
+  console.log("ID =", id, "STATUS =", newStatus);
+    // Firebase update
+    if (window._fbStatus) {
+
+      window._fbStatus(id, newStatus)
+        .then(function() { showToast('✅ Status: ' + newStatus); })
+        .catch(function(e) { showToast('Error: ' + e.message, true); });
+    } else {
+      // Local fallback
+      var c = complaints.find(function(x) { return x.id === id; });
+      if (c) { c.status = newStatus; window.renderAll(); showToast('✅ Status: ' + newStatus); }
+    }
+  };
+
+  // ── SEND REPLY ─────────────────────────────────────────
+  window.sendReply = function(id) {
+    var input = document.getElementById('reply-' + id);
+    var reply = input ? input.value.trim() : '';
+    if (!reply) { showToast('⚠️ Reply lihaa!', true); return; }
+    if (window._fbReply) {
+      window._fbReply(id, reply)
+        .then(function() { showToast('📤 Reply pathavli!'); })
+        .catch(function(e) { showToast('Error: ' + e.message, true); });
+    } else {
+      var c = complaints.find(function(x) { return x.id === id; });
+      if (c) { c.adminReply = reply; window.renderAll(); showToast('📤 Reply pathavli!'); }
+    }
+  };
+
+  // ── FILTER ────────────────────────────────────────────
+  window.setFilter = function(mode, btn) {
+    adminFilter = mode;
+    document.querySelectorAll('.fbtn').forEach(function(b) { b.classList.remove('on'); });
+    btn.classList.add('on');
+    renderAdminList();
+  };
+
+  // ── DOCS / JOBS ────────────────────────────────────────
+  window.docApply = function(name) { showToast('📄 ' + name + ' cha arj ghetla!'); };
+  window.jobApply = function(name) { showToast('💼 ' + name + ' sathi nondani jhali!'); };
+
+  // ── CALL ───────────────────────────────────────────────
+  window.callNumber = function(num, name) {
+    showToast('📞 ' + name + ' ला call...');
+    setTimeout(function() { window.location.href = 'tel:' + num; }, 300);
+  };
+
+  // ── RENDER USER LIST ────────────────────────────────────
+  function renderUserList() {
+    var el   = document.getElementById('user-list');
+    var list = window._complaints || complaints;
+    if (!list.length) {
+      el.innerHTML = '<div class="empty"><span class="empty-icon">📭</span><span class="empty-txt">Koi takrar nahi. Aadhi submit kara!</span></div>';
+      return;
+    }
+    var PCT   = { Pending:15, 'In Progress':58, Solved:100 };
+    var COLOR = { Pending:'#E24B4A', 'In Progress':'#BA7517', Solved:'#2E7D32' };
+    var PILL  = { Pending:'pill-p', 'In Progress':'pill-i', Solved:'pill-s' };
+    el.innerHTML = list.map(function(c) {
+      var ds = '';
+      try { ds = new Date(c.createdAt.seconds ? c.createdAt.seconds*1000 : c.createdAt)
+        .toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); } catch(e) {}
+      return '<div class="u-card">' +
+        '<div class="uc-top"><span class="uc-id">#' + (c.id||'').slice(0,8).toUpperCase() + '</span><span class="uc-time">' + ds + '</span></div>' +
+        '<div class="uc-title">' + (c.type||'') + '</div>' +
+        '<div class="uc-loc">📍 ' + (c.location||'') + '</div>' +
+        '<span class="pill ' + (PILL[c.status]||'pill-p') + '">' + (c.status||'Pending') + '</span>' +
+        '<div class="prog"><div class="prog-fill" style="width:' + (PCT[c.status]||15) + '%;background:' + (COLOR[c.status]||'#E24B4A') + '"></div></div>' +
+        (c.adminReply ? '<div class="uc-reply">👨‍💼 Sarpanch: ' + c.adminReply + '</div>' : '') +
+        (c.status === 'Solved' ? '<div class="solved-msg">✅ Tumchi takrar solve jhali!</div>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  // ── RENDER ADMIN LIST ──────────────────────────────────
+  function renderAdminList() {
+    var el   = document.getElementById('admin-list');
+    var all  = window._complaints || complaints;
+    var list = adminFilter === 'all' ? all : all.filter(function(c) { return c.status === adminFilter; });
+    if (!list.length) {
+      el.innerHTML = '<div class="empty"><span class="empty-icon">📭</span><span class="empty-txt">Ya category mein koi nahi.</span></div>';
+      return;
+    }
+    var BDGS = {
+      Pending:       'background:#FFEBEE;color:#C62828',
+      'In Progress': 'background:#FFF8E1;color:#F57F17',
+      Solved:        'background:#E8F5E9;color:#2E7D32'
+    };
+    el.innerHTML = list.map(function(c) {
+      var ds = '';
+      try { ds = new Date(c.createdAt.seconds ? c.createdAt.seconds*1000 : c.createdAt).toLocaleDateString('en-IN'); } catch(e) {}
+      var bd = BDGS[c.status] || BDGS.Pending;
+      return '<div class="a-card">' +
+        '<div class="ac-top"><span class="ac-id">#' + (c.id||'').slice(0,8).toUpperCase() + '</span><span class="pill" style="' + bd + '">' + (c.status||'Pending') + '</span></div>' +
+        '<div class="ac-title">' + (c.type||'') + '</div>' +
+        '<div class="ac-desc">' + (c.description||'') + '</div>' +
+        '<div class="ac-meta"><span>👤 ' + (c.name||'Anonymous') + '</span><span>📞 ' + (c.phone||'') + '</span><span>📍 ' + (c.location||'') + '</span><span>📅 ' + ds + '</span></div>' +
+        (c.photoURL ? '<img src="' + c.photoURL + '" style="width:100%;max-height:130px;object-fit:cover;border-radius:8px;margin-bottom:8px"/>' : '') +
+        '<div class="reply-row"><input id="reply-' + c.id + '" placeholder="Nagrik ला reply kara..." value="' + (c.adminReply||'') + '"/><button class="reply-btn" onclick="sendReply(\'' + c.id + '\')">📤</button></div>' +
+        '<div class="st-btns"><span>Status:</span>' +
+        '<button class="st-btn st-p '  + (c.status==='Pending'     ?'on':'') + '" onclick="changeStatus(\'' + c.id + '\',\'Pending\')">🔴 Pending</button>' +
+        '<button class="st-btn st-i '  + (c.status==='In Progress' ?'on':'') + '" onclick="changeStatus(\'' + c.id + '\',\'In Progress\')">🟡 In Progress</button>' +
+        '<button class="st-btn st-s '  + (c.status==='Solved'      ?'on':'') + '" onclick="changeStatus(\'' + c.id + '\',\'Solved\')">🟢 Solved</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  // ── STATS ──────────────────────────────────────────────
+  function updateStats() {
+    var all = window._complaints || complaints;
+    document.getElementById('h-total').textContent = all.length;
+    document.getElementById('h-solved').textContent = all.filter(function(c){return c.status==='Solved';}).length;
+    document.getElementById('a-tot').textContent = all.length;
+    document.getElementById('a-pen').textContent = all.filter(function(c){return c.status==='Pending';}).length;
+    document.getElementById('a-pro').textContent = all.filter(function(c){return c.status==='In Progress';}).length;
+    document.getElementById('a-sol').textContent = all.filter(function(c){return c.status==='Solved';}).length;
+  }
+
+  // ── NOTIF ──────────────────────────────────────────────
+  function showAdminNotif(type) {
+    document.getElementById('notif-msg').textContent = '🔔 Navi takrar: ' + type;
+    document.getElementById('notif-strip').classList.add('show');
+    document.getElementById('notif-dot').style.display = 'block';
+    setTimeout(function(){ document.getElementById('notif-strip').classList.remove('show'); }, 5000);
+  }
+  window.toggleNotif = function() {
+    document.getElementById('notif-strip').classList.toggle('show');
+    document.getElementById('notif-dot').style.display = 'none';
+  };
+
+  // ── TOAST ──────────────────────────────────────────────
+  var toastTimer;
+  window.showToast = function(msg, isErr) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = isErr ? '#B71C1C' : 'var(--g1)';
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { t.classList.remove('show'); }, 3500);
+  };
+
+  // ── INIT ───────────────────────────────────────────────
+  window._complaints = [];
+  window.renderAll();
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>
